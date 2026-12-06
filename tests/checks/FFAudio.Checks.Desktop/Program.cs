@@ -6,7 +6,7 @@ using FFAudio.Checks;
 namespace FFAudio.Checks.Desktop;
 
 // Desktop runner mirroring the mobile output format. It loads the native from
-// native/artifacts/<platform>/ or FFAUDIO_LIBRARY.
+// native/artifacts/<platform>/ (linux-<arch> on Linux) or FFAUDIO_LIBRARY.
 public static class Program
 {
     private const string ResultPrefix = "FFAUDIO-CHECK ";

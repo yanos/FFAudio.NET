@@ -66,9 +66,10 @@ namespace FFAudio
                 : "libffaudio.so";
 
             var baseDirectory = AppContext.BaseDirectory;
+            // Linux builds are kept per architecture, named like the runtime identifier.
             var platform = OperatingSystem.IsWindows() ? "windows"
                 : OperatingSystem.IsMacOS() ? "macos"
-                : "linux";
+                : "linux-" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
 
             // Search upward for native/artifacts during repository test runs.
             var repoRelative = Path.Combine("native", "artifacts", platform, file);

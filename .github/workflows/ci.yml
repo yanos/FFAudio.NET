@@ -42,6 +42,12 @@ jobs:
             platform: linux
             artifact: ffaudio-Linux
             artifact-path: native/artifacts/
+          # Built natively: host-ffmpeg.sh does not cross-compile.
+          - name: Linux Arm64
+            os: ubuntu-24.04-arm
+            platform: linux
+            artifact: ffaudio-Linux-Arm64
+            artifact-path: native/artifacts/
           - name: macOS
             os: macos-latest
             platform: macos
@@ -140,10 +146,14 @@ jobs:
             native/linux/ffmpeg/prefix
           key: ffmpeg-host-${{ matrix.os }}-${{ hashFiles('native/host-ffmpeg.sh', 'native/codec-set.sh') }}
 
-      # FFmpeg's Linux x86 assembly requires nasm.
-      - name: Install nasm (Linux)
+      # The static FFmpeg links zlib; its x86 assembly also needs nasm.
+      - name: Install FFmpeg build tools (Linux)
         if: matrix.platform == 'linux'
-        run: sudo apt-get install -y nasm
+        run: |
+          sudo apt-get install -y zlib1g-dev
+          if [ "$RUNNER_ARCH" = X64 ]; then
+            sudo apt-get install -y nasm
+          fi
 
       - name: Build the shipping native (Linux)
         if: matrix.platform == 'linux'
@@ -282,7 +292,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p native/artifacts
-          for os in Linux macOS Windows; do
+          for os in Linux Linux-Arm64 macOS Windows; do
             cp -R artifacts/natives/ffaudio-$os/. native/artifacts/
           done
           mkdir -p native/artifacts/ios native/artifacts/android
@@ -323,6 +333,9 @@ jobs:
           # a newer glibc fails to load here instead of in a consumer.
           - name: Linux
             os: ubuntu-24.04
+            platform: linux
+          - name: Linux Arm64
+            os: ubuntu-24.04-arm
             platform: linux
           - name: macOS
             os: macos-latest

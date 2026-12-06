@@ -30,11 +30,15 @@
     <None Include="../../NOTICE" Pack="true" PackagePath="/" />
   </ItemGroup>
 
-  <!-- Prevent publishing a package when its separately built payload is missing. -->
+  <!-- Prevent publishing a package when a separately built payload is missing.
+       PayloadProbe may list several files, separated by semicolons. -->
   <Target Name="EnsurePayloadExists" BeforeTargets="GenerateNuspec"
           Condition="'$(PayloadProbe)' != ''">
-    <Error Condition="!Exists('$(PayloadProbe)')"
-           Text="No native payload at $(PayloadProbe). Build it first - see README.md's 'Building the natives' - or, in CI, check that the artifact download ran." />
+    <ItemGroup>
+      <_PayloadProbe Include="$(PayloadProbe)" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_PayloadProbe.Identity)')"
+           Text="No native payload at %(_PayloadProbe.Identity). Build it first - see README.md's 'Building the natives' - or, in CI, check that the artifact download ran." />
   </Target>
 
 </Project>

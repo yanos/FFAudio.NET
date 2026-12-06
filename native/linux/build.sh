@@ -7,7 +7,8 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 native="$(cd "$here/.." && pwd)"
 
 ffaudio_usage="native/linux/build.sh [options] [-- cmake-args...]"
-ffaudio_about="Builds libffaudio.so into native/artifacts/linux/. By default it links the
+ffaudio_about="Builds libffaudio.so for this machine's architecture into
+native/artifacts/linux-<arch>/ (linux-x64, linux-arm64). By default it links the
 distro's FFmpeg through pkg-config; --static builds its own and links it in,
 and the FFmpeg options below apply to that build."
 ffaudio_options="static variant rebuild-ffmpeg ffmpeg-version configure-flags allow-non-lgpl"
@@ -42,7 +43,13 @@ cmake -S "$native" -B "$build" \
     "$@"
 cmake --build "$build" --config Release -j
 
-out="$root/native/artifacts/linux"
+# Name the output folder after the .NET runtime identifier.
+case "$(uname -m)" in
+    x86_64)        rid_arch=x64 ;;
+    aarch64|arm64) rid_arch=arm64 ;;
+    *)             rid_arch="$(uname -m)" ;;
+esac
+out="$root/native/artifacts/linux-$rid_arch"
 mkdir -p "$out"
 cp "$build/libffaudio.so" "$out/"
 echo "built $out/libffaudio.so ($(du -h "$out/libffaudio.so" | cut -f1))"

@@ -14,7 +14,7 @@ support:
 | Platform | .NET target | Native support |
 |---|---|---|
 | macOS | `net8.0`, `net10.0` | macOS 11 or later, Arm64 |
-| Linux | `net8.0`, `net10.0` | x64 |
+| Linux | `net8.0`, `net10.0` | x64, Arm64 |
 | Windows | `net8.0`, `net10.0` | x64 |
 | iOS | `net10.0-ios` | iOS 12.2 or later, Arm64 device and simulator |
 | Android | `net10.0-android` | API 21; `arm64-v8a`, `armeabi-v7a`, `x86_64` |
@@ -55,9 +55,10 @@ native/build-all.sh macos ios       # selected targets
 native/build-all.sh --help          # every option
 ```
 
-macOS and iOS require a Mac, Linux requires a Linux host, and Android requires
-an NDK, passed with `--ndk PATH`. On Windows, use PowerShell, MSVC and
-[MSYS2](https://www.msys2.org), whose bash runs FFmpeg's configure:
+macOS and iOS require a Mac, Linux requires a Linux host of the target
+architecture, and Android requires an NDK, passed with `--ndk PATH`. On
+Windows, use PowerShell, MSVC and [MSYS2](https://www.msys2.org), whose bash
+runs FFmpeg's configure:
 
 ```powershell
 C:\msys64\usr\bin\bash.exe -lc "pacman -S --needed --noconfirm make diffutils nasm"
@@ -80,7 +81,8 @@ Every script under `native/` takes `--help`, which lists its options. Each
 option also has an environment variable, shown in the help (`--static` is
 `FFAUDIO_STATIC=1`), which is useful in CI.
 
-Native outputs are written to `native/artifacts/<platform>/`.
+Native outputs are written to `native/artifacts/<platform>/`; Linux uses
+`linux-x64` or `linux-arm64` as the platform.
 
 The iOS runtime checks use a Release NativeAOT simulator build in both CI
 stages (source and packed packages). On a Mac with the iOS workload and
