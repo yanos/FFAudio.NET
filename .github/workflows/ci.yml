@@ -170,6 +170,15 @@ jobs:
         env:
           FFAUDIO_REQUIRE_LGPL: 1
 
+      # The xcode-27 image also has a .NET 11 SDK, which dotnet would pick and
+      # whose workload manifests conflict with the 10.0 workload install.
+      - name: Pin the .NET 10 SDK
+        if: matrix.mobile
+        run: |
+          sdk=$(dotnet --list-sdks | awk '/^10\./ { v = $1 } END { print v }')
+          dotnet new globaljson --sdk-version "$sdk" --force
+          dotnet --version
+
       # Mobile runners verify embedded-native loading and AOT callbacks at runtime.
       # iOS is pinned with the Xcode it needs: an unpinned install takes the
       # newest SDK band's workload, and 27.2 refuses the image's Xcode 27.1.
@@ -368,6 +377,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      # As in the test job.
+      - name: Pin the .NET 10 SDK
+        if: matrix.mobile
+        run: |
+          sdk=$(dotnet --list-sdks | awk '/^10\./ { v = $1 } END { print v }')
+          dotnet new globaljson --sdk-version "$sdk" --force
+          dotnet --version
 
       # Pinned as in the test job.
       - name: Install the mobile workload
